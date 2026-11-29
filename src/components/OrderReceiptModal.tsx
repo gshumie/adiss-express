@@ -92,7 +92,20 @@ export function OrderReceiptModal({
               <span className="font-bold text-slate-900">
                 {order.paymentMethod}
               </span>
+              {order.payerPhone && (
+                <span className="ml-2 text-slate-500">
+                  ({order.payerPhone})
+                </span>
+              )}
             </div>
+            {order.paymentReference && (
+              <div className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs text-emerald-900">
+                Ref:{" "}
+                <span className="font-mono font-bold">
+                  {order.paymentReference}
+                </span>
+              </div>
+            )}
             {order.notes && (
               <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
                 Note: {order.notes}

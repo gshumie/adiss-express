@@ -141,6 +141,9 @@ export function MyOrdersView({
                   <p className="mt-1 text-xs font-medium text-slate-500">
                     Placed {formatOrderTime(order.createdAt)} ·{" "}
                     {order.paymentMethod}
+                    {order.paymentReference
+                      ? ` · Ref: ${order.paymentReference}`
+                      : ""}
                   </p>
                 </div>
 

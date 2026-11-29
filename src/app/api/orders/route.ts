@@ -53,6 +53,27 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+    if (body.paymentMethod === "Telebirr") {
+      const normalizedPayer = (body.payerPhone ?? "").replace(/[\s\-()]/g, "");
+      if (!/^(\+?251|0)(9|7)\d{8}$/.test(normalizedPayer)) {
+        return NextResponse.json(
+          { error: "A valid Ethiopian Telebirr phone number is required." },
+          { status: 400 }
+        );
+      }
+      if (!body.paymentReference?.trim()) {
+        return NextResponse.json(
+          { error: "Telebirr Transaction Reference / Receipt ID is required." },
+          { status: 400 }
+        );
+      }
+    }
+    if (body.paymentMethod === "Bank Transfer" && !body.paymentReference?.trim()) {
+      return NextResponse.json(
+        { error: "Bank Reference / Transaction ID is required." },
+        { status: 400 }
+      );
+    }
     if (!Array.isArray(body.items) || body.items.length === 0) {
       return NextResponse.json(
         { error: "Cart cannot be empty." },
@@ -66,6 +87,8 @@ export async function POST(request: NextRequest) {
       zoneId: body.zoneId,
       address: body.address,
       paymentMethod: body.paymentMethod,
+      payerPhone: body.payerPhone,
+      paymentReference: body.paymentReference,
       notes: body.notes ?? "",
       items: body.items,
     });

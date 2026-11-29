@@ -51,6 +51,8 @@ async function sendGmailNotification(order: Order): Promise<void> {
       <p style="margin:0 0 12px;"><strong>Delivery Zone:</strong> ${escapeHtml(order.zoneName)}</p>
       <p style="margin:0 0 12px;"><strong>Address / Landmark:</strong> ${escapeHtml(order.address)}</p>
       <p style="margin:0 0 12px;"><strong>Payment Method:</strong> ${escapeHtml(order.paymentMethod)}</p>
+      ${order.payerPhone ? `<p style="margin:0 0 12px;"><strong>Payer Phone:</strong> ${escapeHtml(order.payerPhone)}</p>` : ""}
+      ${order.paymentReference ? `<p style="margin:0 0 12px;"><strong>Transaction Reference:</strong> <span style="font-family:monospace;font-weight:bold;">${escapeHtml(order.paymentReference)}</span></p>` : ""}
       ${order.notes ? `<p style="margin:0 0 16px;padding:10px 12px;background:#fffbeb;border-radius:8px;color:#78350f;"><strong>Notes:</strong> ${escapeHtml(order.notes)}</p>` : ""}
 
       <table style="width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;">

@@ -254,6 +254,16 @@ export function AdminPanelView({
                       <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
                         {order.paymentMethod}
                       </span>
+                      {order.payerPhone && (
+                        <span className="rounded-md bg-emerald-50 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-900">
+                          Payer: {order.payerPhone}
+                        </span>
+                      )}
+                      {order.paymentReference && (
+                        <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-bold text-emerald-900">
+                          Ref: {order.paymentReference}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-start gap-1.5 text-xs text-slate-600">

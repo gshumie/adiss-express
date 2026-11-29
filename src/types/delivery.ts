@@ -52,6 +52,8 @@ export interface Order {
   zoneName: string;
   address: string;
   paymentMethod: PaymentMethod;
+  payerPhone?: string | null;
+  paymentReference?: string | null;
   notes: string;
   items: OrderItem[];
   subtotal: number;
@@ -68,6 +70,8 @@ export interface CreateOrderPayload {
   zoneId: DeliveryZoneId;
   address: string;
   paymentMethod: PaymentMethod;
+  payerPhone?: string;
+  paymentReference?: string;
   notes?: string;
   items: OrderItem[];
 }

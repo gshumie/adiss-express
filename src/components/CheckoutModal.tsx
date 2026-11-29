@@ -11,11 +11,15 @@ import {
 } from "@/types/delivery";
 import {
   AlertCircle,
+  Building2,
+  Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   Loader2,
   MapPin,
   Phone,
+  Smartphone,
   User,
   X,
 } from "lucide-react";
@@ -25,6 +29,39 @@ interface CheckoutModalProps {
   onClose: () => void;
   cart: CartItem[];
   onOrderCreated: (order: Order) => void;
+}
+
+const TELEBIRR_MERCHANT_PHONE =
+  process.env.NEXT_PUBLIC_TELEBIRR_MERCHANT_PHONE?.trim() || "0911 000 000";
+const TELEBIRR_MERCHANT_NAME =
+  process.env.NEXT_PUBLIC_TELEBIRR_MERCHANT_NAME?.trim() || "AddisExpress";
+
+const ETHIOPIAN_BANKS = [
+  {
+    id: "CBE",
+    name: "Commercial Bank of Ethiopia (CBE)",
+    accountNumber: "1000 1234 5678 9",
+    accountHolder: "AddisExpress",
+  },
+  {
+    id: "Awash",
+    name: "Awash Bank",
+    accountNumber: "0132 0987 6543 00",
+    accountHolder: "AddisExpress",
+  },
+  {
+    id: "Dashen",
+    name: "Dashen Bank",
+    accountNumber: "5019 4567 8901 2",
+    accountHolder: "AddisExpress",
+  },
+] as const;
+
+type BankId = (typeof ETHIOPIAN_BANKS)[number]["id"];
+
+function isValidEthiopianMobile(phone: string): boolean {
+  const normalized = phone.replace(/[\s\-()]/g, "");
+  return /^(\+?251|0)(9|7)\d{8}$/.test(normalized);
 }
 
 export function CheckoutModal({
@@ -39,7 +76,12 @@ export function CheckoutModal({
   const [address, setAddress] = useState("");
   const [paymentMethod, setPaymentMethod] =
     useState<PaymentMethod>("Cash on Delivery");
+  const [payerPhone, setPayerPhone] = useState("");
+  const [hasEditedPayerPhone, setHasEditedPayerPhone] = useState(false);
+  const [paymentReference, setPaymentReference] = useState("");
+  const [selectedBank, setSelectedBank] = useState<BankId>("CBE");
   const [notes, setNotes] = useState("");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,6 +94,27 @@ export function CheckoutModal({
     0
   );
   const total = subtotal + selectedZone.fee;
+  const activeBank =
+    ETHIOPIAN_BANKS.find((b) => b.id === selectedBank) ?? ETHIOPIAN_BANKS[0];
+
+  async function handleCopy(key: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      window.setTimeout(() => {
+        setCopiedKey((prev) => (prev === key ? null : prev));
+      }, 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  }
+
+  function handleCustomerPhoneChange(value: string) {
+    setPhoneNumber(value);
+    if (!hasEditedPayerPhone) {
+      setPayerPhone(value);
+    }
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -70,6 +133,35 @@ export function CheckoutModal({
       return;
     }
 
+    let finalPayerPhone: string | undefined;
+    let finalPaymentReference: string | undefined;
+
+    if (paymentMethod === "Telebirr") {
+      if (!payerPhone.trim() || !isValidEthiopianMobile(payerPhone)) {
+        setError(
+          "Please enter a valid Ethiopian Telebirr phone number (09... or +2519...)."
+        );
+        return;
+      }
+      if (!paymentReference.trim()) {
+        setError(
+          "Please enter your Telebirr Transaction Reference / Receipt ID."
+        );
+        return;
+      }
+      finalPayerPhone = payerPhone.trim();
+      finalPaymentReference = paymentReference.trim();
+    } else if (paymentMethod === "Bank Transfer") {
+      if (!paymentReference.trim()) {
+        setError(
+          `Please enter your ${activeBank.id} Bank Reference / Transaction ID.`
+        );
+        return;
+      }
+      finalPayerPhone = payerPhone.trim() || undefined;
+      finalPaymentReference = `${activeBank.id} · ${paymentReference.trim()}`;
+    }
+
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/orders", {
@@ -81,6 +173,8 @@ export function CheckoutModal({
           zoneId,
           address: address.trim(),
           paymentMethod,
+          payerPhone: finalPayerPhone,
+          paymentReference: finalPaymentReference,
           notes: notes.trim(),
           items: cart.map((c) => ({
             id: c.item.id,
@@ -104,6 +198,9 @@ export function CheckoutModal({
       setCustomerName("");
       setPhoneNumber("");
       setAddress("");
+      setPayerPhone("");
+      setHasEditedPayerPhone(false);
+      setPaymentReference("");
       setNotes("");
       onOrderCreated(data.order);
     } catch (err) {
@@ -181,8 +278,8 @@ export function CheckoutModal({
                   type="tel"
                   required
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="e.g. +251 911 000 000"
+                  onChange={(e) => handleCustomerPhoneChange(e.target.value)}
+                  placeholder="e.g. 0911 000 000"
                   className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-950 focus:border-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-950/10"
                 />
               </div>
@@ -270,7 +367,10 @@ export function CheckoutModal({
                     <button
                       key={method.id}
                       type="button"
-                      onClick={() => setPaymentMethod(method.id)}
+                      onClick={() => {
+                        setPaymentMethod(method.id);
+                        setError(null);
+                      }}
                       className={`rounded-2xl border p-3 text-left transition ${
                         selected
                           ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-600/20"
@@ -294,6 +394,226 @@ export function CheckoutModal({
               </div>
             </div>
 
+            {/* Interactive Telebirr Payment Card */}
+            {paymentMethod === "Telebirr" && (
+              <div className="space-y-4 rounded-2xl border border-emerald-300 bg-emerald-50/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                      <Smartphone className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-950">
+                        Telebirr Payment Details
+                      </h3>
+                      <p className="text-[11px] font-medium text-emerald-900">
+                        Dial <span className="font-mono font-bold">*127#</span>{" "}
+                        or open Telebirr App → Send Money
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        Payable Amount
+                      </div>
+                      <div className="font-mono text-base font-extrabold text-emerald-700">
+                        {formatETB(total)}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy("telebirr-amount", String(total))}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                    >
+                      {copiedKey === "telebirr-amount" ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                        Merchant ({TELEBIRR_MERCHANT_NAME})
+                      </div>
+                      <div className="truncate font-mono text-sm font-extrabold text-slate-950">
+                        {TELEBIRR_MERCHANT_PHONE}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleCopy(
+                          "telebirr-phone",
+                          TELEBIRR_MERCHANT_PHONE.replace(/\s+/g, "")
+                        )
+                      }
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                    >
+                      {copiedKey === "telebirr-phone" ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          Copy
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-800">
+                      Telebirr Phone Number *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={payerPhone}
+                      onChange={(e) => {
+                        setHasEditedPayerPhone(true);
+                        setPayerPhone(e.target.value);
+                      }}
+                      placeholder="0911 000 000 or +2519..."
+                      className="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-950 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-slate-800">
+                      Transaction Reference / Receipt ID *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={paymentReference}
+                      onChange={(e) => setPaymentReference(e.target.value)}
+                      placeholder="e.g. BKL9X2..."
+                      className="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase text-slate-950 placeholder:normal-case placeholder:font-sans placeholder:font-normal focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Interactive Bank Transfer Card */}
+            {paymentMethod === "Bank Transfer" && (
+              <div className="space-y-4 rounded-2xl border border-sky-300 bg-sky-50/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-700 text-white">
+                      <Building2 className="h-4 w-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-slate-950">
+                        Bank Transfer Details
+                      </h3>
+                      <p className="text-[11px] font-medium text-sky-900">
+                        Transfer the exact amount and enter your transaction ID
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopy("bank-amount", String(total))}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3 py-1.5 font-mono text-xs font-extrabold text-sky-900 hover:bg-sky-100"
+                  >
+                    <span>Payable: {formatETB(total)}</span>
+                    {copiedKey === "bank-amount" ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5 text-sky-700" />
+                    )}
+                  </button>
+                </div>
+
+                {/* Bank Selector */}
+                <div className="grid grid-cols-3 gap-2">
+                  {ETHIOPIAN_BANKS.map((bank) => {
+                    const active = bank.id === selectedBank;
+                    return (
+                      <button
+                        key={bank.id}
+                        type="button"
+                        onClick={() => setSelectedBank(bank.id)}
+                        className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                          active
+                            ? "border-sky-700 bg-sky-700 text-white"
+                            : "border-sky-200 bg-white text-slate-800 hover:bg-sky-100/60"
+                        }`}
+                      >
+                        {bank.id}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Selected Bank Account */}
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-white px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-slate-600">
+                      {activeBank.name} · {activeBank.accountHolder}
+                    </div>
+                    <div className="truncate font-mono text-sm font-extrabold text-slate-950">
+                      {activeBank.accountNumber}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopy(
+                        "bank-account",
+                        activeBank.accountNumber.replace(/\s+/g, "")
+                      )
+                    }
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                  >
+                    {copiedKey === "bank-account" ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-slate-800">
+                    Bank Reference / Transaction ID *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={paymentReference}
+                    onChange={(e) => setPaymentReference(e.target.value)}
+                    placeholder={`e.g. FT26119... (${activeBank.id})`}
+                    className="w-full rounded-xl border border-sky-300 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase text-slate-950 placeholder:normal-case placeholder:font-sans placeholder:font-normal focus:border-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Order Notes */}
             <div>
               <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-700">
@@ -309,7 +629,7 @@ export function CheckoutModal({
             </div>
 
             {/* Totals Summary */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <div className="flex items-center justify-between text-sm text-slate-600">
                 <span>Items Subtotal</span>
                 <span className="font-mono font-semibold text-slate-900">

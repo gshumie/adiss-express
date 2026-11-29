@@ -15,9 +15,11 @@ model Order {
   zoneId        String
   zoneName      String
   deliveryFee   Int
-  address       String
-  paymentMethod String
-  notes         String   @default("")
+  address          String
+  paymentMethod    String
+  payerPhone       String?
+  paymentReference String?
+  notes            String   @default("")
   items         Json
   subtotal      Int
   total         Int
