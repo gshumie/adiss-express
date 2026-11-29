@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Order {
+  id            String   @id
+  customerName  String
+  phone         String
+  zoneId        String
+  zoneName      String
+  deliveryFee   Int
+  address       String
+  paymentMethod String
+  notes         String   @default("")
+  items         Json
+  subtotal      Int
+  total         Int
+  status        String   @default("Pending")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+}

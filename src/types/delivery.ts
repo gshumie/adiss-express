@@ -1,0 +1,75 @@
+export type ItemCategory = "Food" | "Groceries" | "Essentials";
+export type CategoryFilter = "All" | ItemCategory;
+
+export interface CatalogItem {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  category: ItemCategory;
+  eta: string;
+  badge?: string;
+  unit?: string;
+}
+
+export interface CartItem {
+  item: CatalogItem;
+  quantity: number;
+}
+
+export type DeliveryZoneId = "zone-a" | "zone-b" | "zone-c";
+
+export interface DeliveryZone {
+  id: DeliveryZoneId;
+  name: string;
+  areas: string;
+  fee: number;
+  eta: string;
+}
+
+export type PaymentMethod = "Cash on Delivery" | "Telebirr" | "Bank Transfer";
+
+export type OrderStatus =
+  | "Pending"
+  | "Confirmed"
+  | "Preparing"
+  | "Out for Delivery"
+  | "Delivered";
+
+export interface OrderItem {
+  id: string;
+  title: string;
+  category: ItemCategory;
+  price: number;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  customerName: string;
+  phoneNumber: string;
+  zoneId: DeliveryZoneId;
+  zoneName: string;
+  address: string;
+  paymentMethod: PaymentMethod;
+  notes: string;
+  items: OrderItem[];
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  status: OrderStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateOrderPayload {
+  customerName: string;
+  phoneNumber: string;
+  zoneId: DeliveryZoneId;
+  address: string;
+  paymentMethod: PaymentMethod;
+  notes?: string;
+  items: OrderItem[];
+}
+
+export type AppView = "store" | "orders" | "admin";
