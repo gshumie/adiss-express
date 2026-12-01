@@ -11,6 +11,9 @@ export const CATEGORIES: CategoryFilter[] = [
   "Food",
   "Groceries",
   "Essentials",
+  "Electronics",
+  "Fashion",
+  "Home & Living",
 ];
 
 export const DELIVERY_ZONES: DeliveryZone[] = [
@@ -192,5 +195,111 @@ export const CATALOG_ITEMS: CatalogItem[] = [
     category: "Essentials",
     eta: "20–30 min",
     unit: "1 compact box",
+  },
+  {
+    id: "elec-power-bank-20k",
+    title: "20,000mAh Fast Power Bank",
+    description:
+      "High-capacity 22.5W USB-C & dual USB-A portable charger built for multi-day phone backups.",
+    price: 2450,
+    category: "Electronics",
+    eta: "25–40 min",
+    badge: "Best Seller",
+    unit: "1 unit",
+  },
+  {
+    id: "elec-wireless-earbuds",
+    title: "Wireless Bluetooth Earbuds",
+    description:
+      "Crisp stereo sound with active noise reduction, touch controls, and 24-hour pocket charging case.",
+    price: 1890,
+    category: "Electronics",
+    eta: "25–40 min",
+    badge: "Popular",
+    unit: "1 pair + case",
+  },
+  {
+    id: "elec-gan-charger-65w",
+    title: "USB-C Fast Wall Charger 65W",
+    description:
+      "Compact GaN fast adapter with dual USB-C & USB-A ports for laptops, tablets, and phones.",
+    price: 1350,
+    category: "Electronics",
+    eta: "20–35 min",
+    unit: "1 adapter",
+  },
+  {
+    id: "elec-led-desk-lamp",
+    title: "Smart LED Desk Lamp",
+    description:
+      "Foldable eye-care study lamp with 3 color temperatures, touch dimmer, and rechargeable battery.",
+    price: 1180,
+    category: "Electronics",
+    eta: "30–45 min",
+    badge: "Rechargeable",
+    unit: "1 lamp",
+  },
+  {
+    id: "fash-cotton-netela",
+    title: "Handwoven Cotton Netela Scarf",
+    description:
+      "Soft, breathable 100% Ethiopian cotton netela with woven tibeb border for everyday or formal wear.",
+    price: 1450,
+    category: "Fashion",
+    eta: "30–45 min",
+    badge: "Artisan",
+    unit: "1 piece",
+  },
+  {
+    id: "fash-leather-crossbody",
+    title: "Classic Leather Crossbody Bag",
+    description:
+      "Genuine Ethiopian leather shoulder bag with adjustable strap and zippered organizer pockets.",
+    price: 2850,
+    category: "Fashion",
+    eta: "35–50 min",
+    unit: "1 bag",
+  },
+  {
+    id: "fash-everyday-sneakers",
+    title: "Breathable Everyday Sneakers",
+    description:
+      "Lightweight cushioned mesh walking shoes designed for all-day city comfort.",
+    price: 3200,
+    category: "Fashion",
+    eta: "40–55 min",
+    badge: "New",
+    unit: "1 pair",
+  },
+  {
+    id: "home-jebena-set",
+    title: "Traditional Jebena Coffee Set",
+    description:
+      "Hand-fired clay jebena pot paired with six ceramic sini cups and woven mat.",
+    price: 1650,
+    category: "Home & Living",
+    eta: "30–45 min",
+    badge: "Local Craft",
+    unit: "Jebena + 6 cups",
+  },
+  {
+    id: "home-ceramic-pan",
+    title: "Non-Stick Ceramic Frying Pan (28cm)",
+    description:
+      "Scratch-resistant granite-coated skillet with heat-insulated handle and tempered glass lid.",
+    price: 1920,
+    category: "Home & Living",
+    eta: "30–45 min",
+    unit: "1 pan + lid",
+  },
+  {
+    id: "home-bath-towels",
+    title: "Soft Cotton Bath Towel Set",
+    description:
+      "Plush, quick-dry 550 GSM combed cotton bath and hand towel bundle.",
+    price: 1280,
+    category: "Home & Living",
+    eta: "25–40 min",
+    unit: "2-piece set",
   },
 ];

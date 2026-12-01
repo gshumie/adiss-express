@@ -1,4 +1,10 @@
-export type ItemCategory = "Food" | "Groceries" | "Essentials";
+export type ItemCategory =
+  | "Food"
+  | "Groceries"
+  | "Essentials"
+  | "Electronics"
+  | "Fashion"
+  | "Home & Living";
 export type CategoryFilter = "All" | ItemCategory;
 
 export interface CatalogItem {

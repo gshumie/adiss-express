@@ -11,11 +11,14 @@ import {
 } from "@/types/delivery";
 import {
   Clock,
+  Cpu,
+  Home,
   MapPin,
   Minus,
   Package,
   Plus,
   Search,
+  Shirt,
   ShoppingBasket,
   Sparkles,
   UtensilsCrossed,
@@ -46,6 +49,21 @@ const CATEGORY_STYLE: Record<
     badge: "bg-sky-100 text-sky-900 border-sky-200",
     iconBg: "bg-sky-50 text-sky-700",
     Icon: Package,
+  },
+  Electronics: {
+    badge: "bg-violet-100 text-violet-900 border-violet-200",
+    iconBg: "bg-violet-50 text-violet-700",
+    Icon: Cpu,
+  },
+  Fashion: {
+    badge: "bg-rose-100 text-rose-900 border-rose-200",
+    iconBg: "bg-rose-50 text-rose-700",
+    Icon: Shirt,
+  },
+  "Home & Living": {
+    badge: "bg-teal-100 text-teal-900 border-teal-200",
+    iconBg: "bg-teal-50 text-teal-700",
+    Icon: Home,
   },
 };
 
@@ -86,10 +104,11 @@ export function Storefront({
               <span>Same-hour dispatch across Addis Ababa</span>
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Fresh Food, Groceries &amp; Daily Essentials
+              Food, Groceries, Electronics &amp; More
             </h1>
             <p className="max-w-xl text-sm text-slate-300">
-              Order local favorites and pantry staples with transparent{" "}
+              Order local favorites, electronics, fashion, and home goods with
+              transparent{" "}
               <span className="font-semibold text-white">ETB (Br)</span>{" "}
               pricing and live zone-based delivery tracking.
             </p>
@@ -115,7 +134,7 @@ export function Storefront({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search Doro Wat, Teff flour, coffee, water..."
+            placeholder="Search Doro Wat, earbuds, power bank, netela, jebena..."
             className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-10 text-sm font-medium text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-950/10"
           />
           {searchQuery && (
