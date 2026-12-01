@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { sendOrderNotifications } from "@/lib/notifications";
 import { clearOrders, createOrder, listOrders } from "@/lib/order-store";
+import { getAuthenticatedUser } from "@/lib/user-auth";
 import { CreateOrderPayload } from "@/types/delivery";
 
 export async function GET(request: NextRequest) {
@@ -10,6 +11,22 @@ export async function GET(request: NextRequest) {
     const id = searchParams.get("id");
     const phone = searchParams.get("phone");
     const status = searchParams.get("status");
+    const mine = searchParams.get("mine");
+
+    if (mine === "true") {
+      const user = await getAuthenticatedUser(request);
+      if (!user) {
+        return NextResponse.json({ orders: [] }, { status: 200 });
+      }
+      const orders = await listOrders({
+        id,
+        phone,
+        status,
+        userId: user.id,
+        userPhone: user.phone,
+      });
+      return NextResponse.json({ orders }, { status: 200 });
+    }
 
     const orders = await listOrders({ id, phone, status });
     return NextResponse.json({ orders }, { status: 200 });
@@ -82,7 +99,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const authUser = await getAuthenticatedUser(request);
+
     const order = await createOrder({
+      userId: authUser?.id ?? null,
       customerName: body.customerName,
       phoneNumber: body.phoneNumber,
       zoneId: body.zoneId,

@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { DELIVERY_ZONES, PAYMENT_METHODS } from "@/data/catalog";
 import { formatETB } from "@/lib/format";
 import {
+  AuthUser,
   CartItem,
   DeliveryZoneId,
   Order,
@@ -29,6 +30,8 @@ interface CheckoutModalProps {
   onClose: () => void;
   cart: CartItem[];
   onOrderCreated: (order: Order) => void;
+  currentUser: AuthUser | null;
+  onOpenAuth: () => void;
 }
 
 const TELEBIRR_MERCHANT_PHONE =
@@ -69,6 +72,8 @@ export function CheckoutModal({
   onClose,
   cart,
   onOrderCreated,
+  currentUser,
+  onOpenAuth,
 }: CheckoutModalProps) {
   const [customerName, setCustomerName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -84,6 +89,21 @@ export function CheckoutModal({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !currentUser) return;
+    setCustomerName((prev) => prev || currentUser.fullName);
+    setPhoneNumber((prev) => prev || currentUser.phone);
+    if (!hasEditedPayerPhone) {
+      setPayerPhone((prev) => prev || currentUser.phone);
+    }
+    if (currentUser.defaultZone) {
+      setZoneId(currentUser.defaultZone);
+    }
+    if (currentUser.defaultAddress) {
+      setAddress((prev) => prev || currentUser.defaultAddress || "");
+    }
+  }, [isOpen, currentUser, hasEditedPayerPhone]);
 
   if (!isOpen) return null;
 
@@ -249,6 +269,21 @@ export function CheckoutModal({
               <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-medium text-rose-800">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
+              </div>
+            )}
+
+            {!currentUser && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs">
+                <span className="font-medium text-emerald-950">
+                  Sign in to save your details &amp; track orders automatically.
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="font-extrabold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
+                >
+                  Sign In / Register
+                </button>
               </div>
             )}
 

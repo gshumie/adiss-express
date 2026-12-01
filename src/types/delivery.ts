@@ -52,6 +52,7 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
+  userId?: string | null;
   customerName: string;
   phoneNumber: string;
   zoneId: DeliveryZoneId;
@@ -71,6 +72,7 @@ export interface Order {
 }
 
 export interface CreateOrderPayload {
+  userId?: string | null;
   customerName: string;
   phoneNumber: string;
   zoneId: DeliveryZoneId;
@@ -83,3 +85,12 @@ export interface CreateOrderPayload {
 }
 
 export type AppView = "store" | "orders" | "admin";
+
+export interface AuthUser {
+  id: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  defaultZone: DeliveryZoneId | null;
+  defaultAddress: string | null;
+}

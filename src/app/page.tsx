@@ -9,6 +9,7 @@ import { MyOrdersView } from "@/components/MyOrdersView";
 import { Navbar } from "@/components/Navbar";
 import { OrderReceiptModal } from "@/components/OrderReceiptModal";
 import { Storefront } from "@/components/Storefront";
+import { UserAuthModal } from "@/components/UserAuthModal";
 import {
   clearOrdersFromStorage,
   loadCartFromStorage,
@@ -19,6 +20,7 @@ import {
 } from "@/lib/storage";
 import {
   AppView,
+  AuthUser,
   CartItem,
   CatalogItem,
   Order,
@@ -37,6 +39,25 @@ export default function Home() {
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<
     boolean | null
   >(null);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+
+  const checkUserSession = useCallback(async (): Promise<AuthUser | null> => {
+    try {
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!response.ok) {
+        setCurrentUser(null);
+        return null;
+      }
+      const data = (await response.json()) as { user?: AuthUser | null };
+      const user = data.user ?? null;
+      setCurrentUser(user);
+      return user;
+    } catch {
+      setCurrentUser(null);
+      return null;
+    }
+  }, []);
 
   const checkAdminAuth = useCallback(async () => {
     try {
@@ -52,10 +73,11 @@ export default function Home() {
     }
   }, []);
 
-  const syncOrdersFromApi = useCallback(async () => {
+  const syncOrdersFromApi = useCallback(async (mineOnly = false) => {
     setIsLoadingOrders(true);
     try {
-      const response = await fetch("/api/orders", { cache: "no-store" });
+      const url = mineOnly ? "/api/orders?mine=true" : "/api/orders";
+      const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) return;
       const data = (await response.json()) as { orders?: Order[] };
       if (!Array.isArray(data.orders)) return;
@@ -76,18 +98,20 @@ export default function Home() {
     setCart(loadCartFromStorage());
     setOrders(loadOrdersFromStorage());
     setHasHydrated(true);
-    void syncOrdersFromApi();
+    void checkUserSession().then((user) => {
+      void syncOrdersFromApi(Boolean(user) && activeView === "orders");
+    });
     void checkAdminAuth();
-  }, [syncOrdersFromApi, checkAdminAuth]);
+  }, [syncOrdersFromApi, checkAdminAuth, checkUserSession, activeView]);
 
   useEffect(() => {
-    if (activeView === "orders" || activeView === "admin") {
-      void syncOrdersFromApi();
-    }
-    if (activeView === "admin") {
+    if (activeView === "orders") {
+      void syncOrdersFromApi(Boolean(currentUser));
+    } else if (activeView === "admin") {
+      void syncOrdersFromApi(false);
       void checkAdminAuth();
     }
-  }, [activeView, syncOrdersFromApi, checkAdminAuth]);
+  }, [activeView, currentUser, syncOrdersFromApi, checkAdminAuth]);
 
   useEffect(() => {
     if (hasHydrated) {
@@ -192,6 +216,12 @@ export default function Home() {
     setIsAdminAuthenticated(false);
   }
 
+  async function handleUserSignOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setCurrentUser(null);
+    void syncOrdersFromApi(false);
+  }
+
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-hidden bg-slate-50 pb-20 md:pb-10">
       <Navbar
@@ -201,6 +231,9 @@ export default function Home() {
         cartSubtotal={cartSubtotal}
         onOpenCart={() => setIsCartOpen(true)}
         pendingOrdersCount={pendingOrdersCount}
+        currentUser={currentUser}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
+        onSignOut={handleUserSignOut}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-7">
@@ -216,7 +249,7 @@ export default function Home() {
           <MyOrdersView
             orders={orders}
             isLoading={isLoadingOrders}
-            onRefresh={syncOrdersFromApi}
+            onRefresh={() => syncOrdersFromApi(Boolean(currentUser))}
             onBackToStore={() => setActiveView("store")}
           />
         )}
@@ -263,6 +296,17 @@ export default function Home() {
         onClose={() => setIsCheckoutOpen(false)}
         cart={cart}
         onOrderCreated={handleOrderCreated}
+        currentUser={currentUser}
+        onOpenAuth={() => setIsAuthModalOpen(true)}
+      />
+
+      <UserAuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onAuthSuccess={(user) => {
+          setCurrentUser(user);
+          void syncOrdersFromApi(activeView === "orders");
+        }}
       />
 
       <OrderReceiptModal

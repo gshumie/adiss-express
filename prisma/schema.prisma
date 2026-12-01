@@ -8,25 +8,40 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+model User {
+  id             String   @id @default(cuid())
+  fullName       String
+  phone          String   @unique
+  email          String?  @unique
+  passwordHash   String
+  defaultZone    String?
+  defaultAddress String?
+  createdAt      DateTime @default(now())
+  orders         Order[]
+}
+
 model Order {
-  id            String   @id
-  customerName  String
-  phone         String
-  zoneId        String
-  zoneName      String
-  deliveryFee   Int
+  id               String   @id
+  userId           String?
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName     String
+  phone            String
+  zoneId           String
+  zoneName         String
+  deliveryFee      Int
   address          String
   paymentMethod    String
   payerPhone       String?
   paymentReference String?
   notes            String   @default("")
-  items         Json
-  subtotal      Int
-  total         Int
-  status        String   @default("Pending")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  items            Json
+  subtotal         Int
+  total            Int
+  status           String   @default("Pending")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
+  @@index([userId])
   @@index([createdAt])
   @@index([status])
 }

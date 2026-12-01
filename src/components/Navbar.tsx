@@ -1,9 +1,11 @@
 "use client";
 
-import { AppView } from "@/types/delivery";
+import { AppView, AuthUser } from "@/types/delivery";
 import { formatETB } from "@/lib/format";
 import {
   ClipboardList,
+  LogIn,
+  LogOut,
   ShieldCheck,
   ShoppingBag,
   Store,
@@ -17,6 +19,9 @@ interface NavbarProps {
   cartSubtotal: number;
   onOpenCart: () => void;
   pendingOrdersCount: number;
+  currentUser: AuthUser | null;
+  onOpenAuth: () => void;
+  onSignOut: () => void;
 }
 
 export function Navbar({
@@ -26,6 +31,9 @@ export function Navbar({
   cartSubtotal,
   onOpenCart,
   pendingOrdersCount,
+  currentUser,
+  onOpenAuth,
+  onSignOut,
 }: NavbarProps) {
   const navItems: { id: AppView; label: string; icon: typeof Store }[] = [
     { id: "store", label: "Store", icon: Store },
@@ -88,24 +96,60 @@ export function Navbar({
             })}
           </nav>
 
-          {/* Cart Button */}
-          <button
-            type="button"
-            onClick={onOpenCart}
-            className="flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
-            aria-label="Open shopping cart"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            <span className="hidden sm:inline">Cart</span>
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-950 px-1.5 text-xs font-bold text-white">
-              {cartCount}
-            </span>
-            {cartCount > 0 && (
-              <span className="hidden border-l border-emerald-400/50 pl-2 font-mono text-xs sm:inline">
-                {formatETB(cartSubtotal)}
-              </span>
+          {/* Account + Cart Actions */}
+          <div className="flex shrink-0 items-center gap-2">
+            {currentUser ? (
+              <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
+                <div className="flex items-center gap-1.5 px-2 py-1">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-950 text-[11px] font-extrabold text-emerald-400">
+                    {currentUser.fullName.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="hidden max-w-28 truncate text-xs font-bold text-slate-900 sm:inline">
+                    {currentUser.fullName.split(" ")[0]}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  title="Sign Out"
+                  aria-label="Sign Out"
+                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:bg-rose-50 hover:text-rose-700"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden lg:inline">Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 transition hover:bg-slate-100 sm:text-sm"
+              >
+                <LogIn className="h-4 w-4 text-emerald-600" />
+                <span className="hidden sm:inline">Sign In / Register</span>
+                <span className="sm:hidden">Sign In</span>
+              </button>
             )}
-          </button>
+
+            {/* Cart Button */}
+            <button
+              type="button"
+              onClick={onOpenCart}
+              className="flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98]"
+              aria-label="Open shopping cart"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span className="hidden sm:inline">Cart</span>
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-950 px-1.5 text-xs font-bold text-white">
+                {cartCount}
+              </span>
+              {cartCount > 0 && (
+                <span className="hidden border-l border-emerald-400/50 pl-2 font-mono text-xs sm:inline">
+                  {formatETB(cartSubtotal)}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 

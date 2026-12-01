@@ -17,6 +17,7 @@ function toOrderDto(record: PrismaOrder): Order {
 
   return {
     id: record.id,
+    userId: record.userId,
     customerName: record.customerName,
     phoneNumber: record.phone,
     zoneId: record.zoneId as DeliveryZoneId,
@@ -45,6 +46,8 @@ export async function listOrders(filters?: {
   id?: string | null;
   phone?: string | null;
   status?: string | null;
+  userId?: string | null;
+  userPhone?: string | null;
 }): Promise<Order[]> {
   const where: Prisma.OrderWhereInput = {};
 
@@ -62,6 +65,17 @@ export async function listOrders(filters?: {
   });
 
   let orders = records.map(toOrderDto);
+
+  if (filters?.userId) {
+    const userDigits = (filters.userPhone ?? "").replace(/\D/g, "");
+    orders = orders.filter((order) => {
+      if (order.userId === filters.userId) return true;
+      if (userDigits.length >= 9) {
+        return order.phoneNumber.replace(/\D/g, "").endsWith(userDigits.slice(-9));
+      }
+      return false;
+    });
+  }
 
   if (filters?.phone) {
     const digits = filters.phone.replace(/\D/g, "");
@@ -125,9 +139,10 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
 
     const nextId = `ORD-${maxNumber + 1}`;
 
-    return tx.order.create({
+    const createdOrder = await tx.order.create({
       data: {
         id: nextId,
+        userId: payload.userId ?? null,
         customerName: payload.customerName.trim(),
         phone: payload.phoneNumber.trim(),
         zoneId: zone.id,
@@ -144,6 +159,18 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
         status: "Pending",
       },
     });
+
+    if (payload.userId) {
+      await tx.user.update({
+        where: { id: payload.userId },
+        data: {
+          defaultZone: zone.id,
+          defaultAddress: payload.address.trim(),
+        },
+      });
+    }
+
+    return createdOrder;
   });
 
   return toOrderDto(created);
