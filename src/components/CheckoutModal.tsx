@@ -4,6 +4,10 @@ import { FormEvent, useEffect, useState } from "react";
 import { DELIVERY_ZONES, PAYMENT_METHODS } from "@/data/catalog";
 import { formatETB } from "@/lib/format";
 import {
+  loadLastCustomerFromStorage,
+  saveLastCustomerToStorage,
+} from "@/lib/storage";
+import {
   AuthUser,
   CartItem,
   DeliveryZoneId,
@@ -91,17 +95,30 @@ export function CheckoutModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!isOpen || !currentUser) return;
-    setCustomerName((prev) => prev || currentUser.fullName);
-    setPhoneNumber((prev) => prev || currentUser.phone);
-    if (!hasEditedPayerPhone) {
-      setPayerPhone((prev) => prev || currentUser.phone);
+    if (!isOpen) return;
+
+    if (currentUser) {
+      setCustomerName((prev) => prev || currentUser.fullName);
+      setPhoneNumber((prev) => prev || currentUser.phone);
+      if (!hasEditedPayerPhone) {
+        setPayerPhone((prev) => prev || currentUser.phone);
+      }
+      if (currentUser.defaultZone) {
+        setZoneId(currentUser.defaultZone);
+      }
+      if (currentUser.defaultAddress) {
+        setAddress((prev) => prev || currentUser.defaultAddress || "");
+      }
+      return;
     }
-    if (currentUser.defaultZone) {
-      setZoneId(currentUser.defaultZone);
-    }
-    if (currentUser.defaultAddress) {
-      setAddress((prev) => prev || currentUser.defaultAddress || "");
+
+    const lastCustomer = loadLastCustomerFromStorage();
+    if (lastCustomer) {
+      setCustomerName((prev) => prev || lastCustomer.name);
+      setPhoneNumber((prev) => prev || lastCustomer.phone);
+      if (!hasEditedPayerPhone) {
+        setPayerPhone((prev) => prev || lastCustomer.phone);
+      }
     }
   }, [isOpen, currentUser, hasEditedPayerPhone]);
 
@@ -214,6 +231,11 @@ export function CheckoutModal({
       if (!response.ok || !data.order) {
         throw new Error(data.error ?? "Failed to place order.");
       }
+
+      saveLastCustomerToStorage({
+        name: customerName.trim(),
+        phone: phoneNumber.trim(),
+      });
 
       setCustomerName("");
       setPhoneNumber("");

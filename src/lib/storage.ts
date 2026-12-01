@@ -63,3 +63,35 @@ export function clearOrdersFromStorage(): void {
     // Ignore storage errors
   }
 }
+
+const LAST_CUSTOMER_KEY = "addis_express_last_customer_v1";
+
+export interface LastCustomerDetails {
+  name: string;
+  phone: string;
+}
+
+export function loadLastCustomerFromStorage(): LastCustomerDetails | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_CUSTOMER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LastCustomerDetails>;
+    if (!parsed.name && !parsed.phone) return null;
+    return {
+      name: parsed.name ?? "",
+      phone: parsed.phone ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastCustomerToStorage(details: LastCustomerDetails): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(LAST_CUSTOMER_KEY, JSON.stringify(details));
+  } catch {
+    // Ignore storage quota errors
+  }
+}

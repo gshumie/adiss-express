@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { AuthUser, DeliveryZoneId } from "@/types/delivery";
 
 export const USER_COOKIE_NAME = "addis_user_session";
-const USER_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const USER_SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
 
 function getUserSessionSecret(): string {
   return (
@@ -108,7 +108,7 @@ export function setUserSessionCookie(
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: 60 * 60 * 24 * 90,
   });
 }
 

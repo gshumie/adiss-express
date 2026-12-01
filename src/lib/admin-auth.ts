@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 
 export const ADMIN_COOKIE_NAME = "addis_admin_session";
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const SESSION_TTL_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
 
 function getAdminCredentials(): { username: string; password: string } {
   return {
