@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getOrderById, updateOrderStatus } from "@/lib/order-store";
 import { OrderStatus } from "@/types/delivery";
 
@@ -25,6 +26,13 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await isAdminAuthenticated(request))) {
+      return NextResponse.json(
+        { error: "Admin authentication required." },
+        { status: 401 }
+      );
+    }
+
     const { id } = await context.params;
     const body = (await request.json()) as { status?: OrderStatus };
 

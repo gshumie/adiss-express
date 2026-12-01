@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { sendOrderNotifications } from "@/lib/notifications";
 import { clearOrders, createOrder, listOrders } from "@/lib/order-store";
 import { CreateOrderPayload } from "@/types/delivery";
@@ -103,8 +104,14 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
   try {
+    if (!(await isAdminAuthenticated(request))) {
+      return NextResponse.json(
+        { error: "Admin authentication required." },
+        { status: 401 }
+      );
+    }
     await clearOrders();
     return NextResponse.json({ orders: [] }, { status: 200 });
   } catch (error) {

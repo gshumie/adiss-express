@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { AdminPanelView } from "@/components/AdminPanelView";
 import { CartSheet } from "@/components/CartSheet";
 import { CheckoutModal } from "@/components/CheckoutModal";
@@ -33,6 +34,23 @@ export default function Home() {
   const [receiptOrder, setReceiptOrder] = useState<Order | null>(null);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [hasHydrated, setHasHydrated] = useState(false);
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<
+    boolean | null
+  >(null);
+
+  const checkAdminAuth = useCallback(async () => {
+    try {
+      const response = await fetch("/api/admin/auth", { cache: "no-store" });
+      if (!response.ok) {
+        setIsAdminAuthenticated(false);
+        return;
+      }
+      const data = (await response.json()) as { authenticated?: boolean };
+      setIsAdminAuthenticated(Boolean(data.authenticated));
+    } catch {
+      setIsAdminAuthenticated(false);
+    }
+  }, []);
 
   const syncOrdersFromApi = useCallback(async () => {
     setIsLoadingOrders(true);
@@ -59,13 +77,17 @@ export default function Home() {
     setOrders(loadOrdersFromStorage());
     setHasHydrated(true);
     void syncOrdersFromApi();
-  }, [syncOrdersFromApi]);
+    void checkAdminAuth();
+  }, [syncOrdersFromApi, checkAdminAuth]);
 
   useEffect(() => {
     if (activeView === "orders" || activeView === "admin") {
       void syncOrdersFromApi();
     }
-  }, [activeView, syncOrdersFromApi]);
+    if (activeView === "admin") {
+      void checkAdminAuth();
+    }
+  }, [activeView, syncOrdersFromApi, checkAdminAuth]);
 
   useEffect(() => {
     if (hasHydrated) {
@@ -137,6 +159,11 @@ export default function Home() {
       body: JSON.stringify({ status: nextStatus }),
     });
 
+    if (response.status === 401) {
+      setIsAdminAuthenticated(false);
+      return;
+    }
+
     if (response.ok) {
       const data = (await response.json()) as { order?: Order };
       if (data.order) {
@@ -145,27 +172,24 @@ export default function Home() {
         return;
       }
     }
-
-    // Fallback: update local state if order existed only in localStorage
-    setOrders((prev) => {
-      const next = prev.map((o) =>
-        o.id === orderId
-          ? { ...o, status: nextStatus, updatedAt: new Date().toISOString() }
-          : o
-      );
-      saveOrdersToStorage(next);
-      return next;
-    });
   }
 
   async function handleClearAllOrders() {
-    try {
-      await fetch("/api/orders", { method: "DELETE" });
-    } finally {
+    const response = await fetch("/api/orders", { method: "DELETE" });
+    if (response.status === 401) {
+      setIsAdminAuthenticated(false);
+      return;
+    }
+    if (response.ok) {
       clearOrdersFromStorage();
       setOrders([]);
       setReceiptOrder(null);
     }
+  }
+
+  async function handleAdminLogout() {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    setIsAdminAuthenticated(false);
   }
 
   return (
@@ -197,15 +221,28 @@ export default function Home() {
           />
         )}
 
-        {activeView === "admin" && (
-          <AdminPanelView
-            orders={orders}
-            isLoading={isLoadingOrders}
-            onRefresh={syncOrdersFromApi}
-            onUpdateStatus={handleUpdateOrderStatus}
-            onClearAllOrders={handleClearAllOrders}
-          />
-        )}
+        {activeView === "admin" &&
+          (isAdminAuthenticated === null ? (
+            <div className="py-16 text-center text-sm font-semibold text-slate-500">
+              Checking admin session...
+            </div>
+          ) : isAdminAuthenticated ? (
+            <AdminPanelView
+              orders={orders}
+              isLoading={isLoadingOrders}
+              onRefresh={syncOrdersFromApi}
+              onUpdateStatus={handleUpdateOrderStatus}
+              onClearAllOrders={handleClearAllOrders}
+              onLogout={handleAdminLogout}
+            />
+          ) : (
+            <AdminLoginForm
+              onSuccess={() => {
+                setIsAdminAuthenticated(true);
+                void syncOrdersFromApi();
+              }}
+            />
+          ))}
       </main>
 
       <CartSheet

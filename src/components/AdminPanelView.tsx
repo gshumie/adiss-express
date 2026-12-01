@@ -8,6 +8,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  LogOut,
   MapPin,
   Package,
   Phone,
@@ -23,6 +24,7 @@ interface AdminPanelViewProps {
   onRefresh: () => void;
   onUpdateStatus: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
   onClearAllOrders: () => Promise<void>;
+  onLogout?: () => Promise<void>;
 }
 
 const STATUS_BADGE: Record<OrderStatus, string> = {
@@ -39,10 +41,12 @@ export function AdminPanelView({
   onRefresh,
   onUpdateStatus,
   onClearAllOrders,
+  onLogout,
 }: AdminPanelViewProps) {
   const [statusFilter, setStatusFilter] = useState<"All" | OrderStatus>("All");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const stats = useMemo(() => {
     const totalOrders = orders.length;
@@ -75,6 +79,16 @@ export function AdminPanelView({
       setStatusFilter("All");
     } finally {
       setIsClearing(false);
+    }
+  }
+
+  async function handleLogout() {
+    if (!onLogout) return;
+    setIsLoggingOut(true);
+    try {
+      await onLogout();
+    } finally {
+      setIsLoggingOut(false);
     }
   }
 
@@ -123,6 +137,17 @@ export function AdminPanelView({
             <Trash2 className="h-4 w-4" />
             {isClearing ? "Clearing..." : "Reset / Clear All Orders"}
           </button>
+          {onLogout && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-slate-800 disabled:opacity-60"
+            >
+              <LogOut className="h-4 w-4" />
+              {isLoggingOut ? "Signing out..." : "Logout"}
+            </button>
+          )}
         </div>
       </div>
 
