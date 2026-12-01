@@ -99,24 +99,23 @@ export function Navbar({
           {/* Account + Cart Actions */}
           <div className="flex shrink-0 items-center gap-2">
             {currentUser ? (
-              <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1">
-                <div className="flex items-center gap-1.5 px-2 py-1">
+              <div className="flex items-center gap-1.5">
+                <div className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-2.5 py-1.5 sm:flex">
                   <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-950 text-[11px] font-extrabold text-emerald-400">
                     {currentUser.fullName.charAt(0).toUpperCase()}
                   </span>
-                  <span className="hidden max-w-28 truncate text-xs font-bold text-slate-900 sm:inline">
+                  <span className="max-w-28 truncate text-xs font-bold text-slate-900">
                     {currentUser.fullName.split(" ")[0]}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={onSignOut}
-                  title="Sign Out"
-                  aria-label="Sign Out"
-                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:bg-rose-50 hover:text-rose-700"
+                  aria-label="Logout"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 sm:text-sm"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden lg:inline">Sign Out</span>
+                  <LogOut className="h-4 w-4 text-rose-600" />
+                  <span>Logout</span>
                 </button>
               </div>
             ) : (

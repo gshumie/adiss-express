@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AdminLoginForm } from "@/components/AdminLoginForm";
 import { AdminPanelView } from "@/components/AdminPanelView";
 import { CartSheet } from "@/components/CartSheet";
@@ -11,6 +11,7 @@ import { OrderReceiptModal } from "@/components/OrderReceiptModal";
 import { Storefront } from "@/components/Storefront";
 import { UserAuthModal } from "@/components/UserAuthModal";
 import {
+  clearLastCustomerFromStorage,
   clearOrdersFromStorage,
   loadCartFromStorage,
   loadOrdersFromStorage,
@@ -41,6 +42,7 @@ export default function Home() {
   >(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const hasCheckedInitialAuthRef = useRef(false);
 
   const checkUserSession = useCallback(async (): Promise<AuthUser | null> => {
     try {
@@ -99,6 +101,12 @@ export default function Home() {
     setOrders(loadOrdersFromStorage());
     setHasHydrated(true);
     void checkUserSession().then((user) => {
+      if (!hasCheckedInitialAuthRef.current) {
+        hasCheckedInitialAuthRef.current = true;
+        if (!user) {
+          setIsAuthModalOpen(true);
+        }
+      }
       void syncOrdersFromApi(Boolean(user) && activeView === "orders");
     });
     void checkAdminAuth();
@@ -217,9 +225,15 @@ export default function Home() {
   }
 
   async function handleUserSignOut() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setCurrentUser(null);
-    void syncOrdersFromApi(false);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      clearLastCustomerFromStorage();
+      clearOrdersFromStorage();
+      setCurrentUser(null);
+      setOrders([]);
+      setIsAuthModalOpen(true);
+    }
   }
 
   return (

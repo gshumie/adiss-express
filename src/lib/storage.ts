@@ -95,3 +95,12 @@ export function saveLastCustomerToStorage(details: LastCustomerDetails): void {
     // Ignore storage quota errors
   }
 }
+
+export function clearLastCustomerFromStorage(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(LAST_CUSTOMER_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}

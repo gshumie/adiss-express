@@ -1,11 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { formatETB, formatOrderTime } from "@/lib/format";
-import {
-  LastCustomerDetails,
-  loadLastCustomerFromStorage,
-} from "@/lib/storage";
 import { Order } from "@/types/delivery";
 import { OrderStatusTracker } from "./OrderStatusTracker";
 import {
@@ -32,13 +28,6 @@ export function MyOrdersView({
   onBackToStore,
 }: MyOrdersViewProps) {
   const [lookupQuery, setLookupQuery] = useState("");
-  const [lastCustomer, setLastCustomer] = useState<LastCustomerDetails | null>(
-    null
-  );
-
-  useEffect(() => {
-    setLastCustomer(loadLastCustomerFromStorage());
-  }, []);
 
   const filteredOrders = useMemo(() => {
     const q = lookupQuery.trim().toLowerCase();
@@ -85,46 +74,24 @@ export function MyOrdersView({
       </div>
 
       {/* Lookup Input */}
-      <div className="space-y-2.5">
-        <div className="relative w-full">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={lookupQuery}
-            onChange={(e) => setLookupQuery(e.target.value)}
-            placeholder="Search by Order ID (ORD-1001), customer name, or phone..."
-            className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-10 text-sm font-medium text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-950/10"
-          />
-          {lookupQuery && (
-            <button
-              type="button"
-              onClick={() => setLookupQuery("")}
-              aria-label="Clear lookup"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        {lastCustomer?.phone && !lookupQuery && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500">
-              1-tap lookup:
-            </span>
-            <button
-              type="button"
-              onClick={() => setLookupQuery(lastCustomer.phone)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-900 transition hover:bg-emerald-100"
-            >
-              <Phone className="h-3 w-3 text-emerald-700" />
-              <span>
-                {lastCustomer.name
-                  ? `${lastCustomer.name} (${lastCustomer.phone})`
-                  : lastCustomer.phone}
-              </span>
-            </button>
-          </div>
+      <div className="relative w-full">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          value={lookupQuery}
+          onChange={(e) => setLookupQuery(e.target.value)}
+          placeholder="Search by Order ID, customer name, or phone..."
+          className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-10 text-sm font-medium text-slate-950 placeholder:text-slate-400 focus:border-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-950/10"
+        />
+        {lookupQuery && (
+          <button
+            type="button"
+            onClick={() => setLookupQuery("")}
+            aria-label="Clear lookup"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X className="h-4 w-4" />
+          </button>
         )}
       </div>
 

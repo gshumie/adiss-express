@@ -4,10 +4,6 @@ import { FormEvent, useEffect, useState } from "react";
 import { DELIVERY_ZONES, PAYMENT_METHODS } from "@/data/catalog";
 import { formatETB } from "@/lib/format";
 import {
-  loadLastCustomerFromStorage,
-  saveLastCustomerToStorage,
-} from "@/lib/storage";
-import {
   AuthUser,
   CartItem,
   DeliveryZoneId,
@@ -95,30 +91,18 @@ export function CheckoutModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !currentUser) return;
 
-    if (currentUser) {
-      setCustomerName((prev) => prev || currentUser.fullName);
-      setPhoneNumber((prev) => prev || currentUser.phone);
-      if (!hasEditedPayerPhone) {
-        setPayerPhone((prev) => prev || currentUser.phone);
-      }
-      if (currentUser.defaultZone) {
-        setZoneId(currentUser.defaultZone);
-      }
-      if (currentUser.defaultAddress) {
-        setAddress((prev) => prev || currentUser.defaultAddress || "");
-      }
-      return;
+    setCustomerName((prev) => prev || currentUser.fullName);
+    setPhoneNumber((prev) => prev || currentUser.phone);
+    if (!hasEditedPayerPhone) {
+      setPayerPhone((prev) => prev || currentUser.phone);
     }
-
-    const lastCustomer = loadLastCustomerFromStorage();
-    if (lastCustomer) {
-      setCustomerName((prev) => prev || lastCustomer.name);
-      setPhoneNumber((prev) => prev || lastCustomer.phone);
-      if (!hasEditedPayerPhone) {
-        setPayerPhone((prev) => prev || lastCustomer.phone);
-      }
+    if (currentUser.defaultZone) {
+      setZoneId(currentUser.defaultZone);
+    }
+    if (currentUser.defaultAddress) {
+      setAddress((prev) => prev || currentUser.defaultAddress || "");
     }
   }, [isOpen, currentUser, hasEditedPayerPhone]);
 
@@ -232,11 +216,6 @@ export function CheckoutModal({
         throw new Error(data.error ?? "Failed to place order.");
       }
 
-      saveLastCustomerToStorage({
-        name: customerName.trim(),
-        phone: phoneNumber.trim(),
-      });
-
       setCustomerName("");
       setPhoneNumber("");
       setAddress("");
@@ -321,7 +300,7 @@ export function CheckoutModal({
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="e.g. Dawit Bekele"
+                  placeholder="Full name"
                   className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-950 focus:border-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-950/10"
                 />
               </div>
@@ -336,7 +315,7 @@ export function CheckoutModal({
                   required
                   value={phoneNumber}
                   onChange={(e) => handleCustomerPhoneChange(e.target.value)}
-                  placeholder="e.g. 0911 000 000"
+                  placeholder="Phone number"
                   className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-950 focus:border-slate-950 focus:outline-none focus:ring-2 focus:ring-slate-950/10"
                 />
               </div>
@@ -547,7 +526,7 @@ export function CheckoutModal({
                         setHasEditedPayerPhone(true);
                         setPayerPhone(e.target.value);
                       }}
-                      placeholder="0911 000 000 or +2519..."
+                      placeholder="Telebirr phone number"
                       className="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-950 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                     />
                   </div>
@@ -560,7 +539,7 @@ export function CheckoutModal({
                       required
                       value={paymentReference}
                       onChange={(e) => setPaymentReference(e.target.value)}
-                      placeholder="e.g. BKL9X2..."
+                      placeholder="Transaction reference ID"
                       className="w-full rounded-xl border border-emerald-300 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase text-slate-950 placeholder:normal-case placeholder:font-sans placeholder:font-normal focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                     />
                   </div>
@@ -664,7 +643,7 @@ export function CheckoutModal({
                     required
                     value={paymentReference}
                     onChange={(e) => setPaymentReference(e.target.value)}
-                    placeholder={`e.g. FT26119... (${activeBank.id})`}
+                    placeholder={`Bank reference ID (${activeBank.id})`}
                     className="w-full rounded-xl border border-sky-300 bg-white px-3.5 py-2.5 font-mono text-sm font-semibold uppercase text-slate-950 placeholder:normal-case placeholder:font-sans placeholder:font-normal focus:border-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
                   />
                 </div>
