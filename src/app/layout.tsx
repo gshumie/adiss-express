@@ -16,12 +16,22 @@ export const metadata: Metadata = {
   title: "AddisExpress — Local Delivery & Ordering",
   description:
     "Fast mobile-first local delivery for fresh food, groceries, and daily essentials in Ethiopian Birr (ETB).",
+  appleWebApp: {
+    capable: true,
+    title: "AddisExpress",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: "/icons/icon-192x192.png",
+    apple: "/icons/icon-192x192.png",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  themeColor: "#10b981",
 };
 
 export default function RootLayout({
