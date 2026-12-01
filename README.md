@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AddisExpress — Same-Hour Local Delivery & Ordering Platform
 
-## Getting Started
+A full-stack, mobile-first local delivery and ordering platform built for Addis Ababa with **Ethiopian Birr (`ETB` / `Br`)** pricing, neighborhood zone-based delivery fees, interactive **Telebirr** and **Bank Transfer** payment verification, **Neon PostgreSQL + Prisma v6** persistence, and automated **Gmail** HTML order receipts.
 
-First, run the development server:
+- **Live Production App:** [https://adiss-express.vercel.app](https://adiss-express.vercel.app)
+- **GitHub Repository:** [https://github.com/gshumie/adiss-express](https://github.com/gshumie/adiss-express)
+
+---
+
+## Screenshots
+
+### Multi-Category Storefront (`Food`, `Groceries`, `Essentials`, `Electronics`, `Fashion`, `Home & Living`)
+![AddisExpress Storefront](public/screenshots/storefront.png)
+
+### Interactive Telebirr Payment & Verification Checkout
+![AddisExpress Telebirr Checkout](public/screenshots/checkout-telebirr.png)
+
+### Vendor & Dispatch Operations (`Admin Panel`)
+![AddisExpress Admin Panel](public/screenshots/admin-panel.png)
+
+---
+
+## Key Features
+
+- **Multi-Category Storefront & Instant Search**: Browse and filter 22 local items across `All`, `Food`, `Groceries`, `Essentials`, `Electronics`, `Fashion`, and `Home & Living` with dynamic category counts, ETAs, and inline quantity steppers.
+- **Slide-Over / Bottom-Sheet Cart**: Add, increment, decrement, and remove items with live item counts, `Br` subtotals, and `localStorage` persistence.
+- **Zone-Based Delivery Checkout**: Dynamic delivery fee calculation across Addis Ababa (`Zone A — Central`: `Br 50`, `Zone B — Mid-City`: `Br 80`, `Zone C — Outer Ring`: `Br 120`).
+- **Interactive Telebirr & Bank Transfer Verification**:
+  - **Telebirr**: Displays exact payable `Br` total and merchant number with one-click copy, `*127#` / Telebirr App instructions, Ethiopian mobile number validation (`payerPhone`), and required Transaction Reference / Receipt ID (`paymentReference`).
+  - **Bank Transfer**: Selectable Ethiopian bank accounts (**CBE**, **Awash**, **Dashen**) with copyable account numbers and required Bank Reference / Transaction ID.
+  - **Cash on Delivery**: Direct checkout with no transaction reference required.
+- **Live Order Tracking (`My Orders`)**: Instant order receipt modal with sequential `ORD-XXXX` IDs, 5-step live progress tracker (`Pending` → `Confirmed` → `Preparing` → `Out for Delivery` → `Delivered`), and lookup by Order ID, name, or phone number.
+- **Admin Dispatch Panel**: Real-time order metrics (`Total Orders`, `Active`, `Delivered`, `Gross Volume` in `Br`), status filters, payment verification badges (`payerPhone` & `paymentReference`), one-click status progression, and `Reset / Clear All Orders`.
+- **PostgreSQL Persistence & Gmail Alerts**: Orders persist in **Neon PostgreSQL** via **Prisma v6**, and `POST /api/orders` triggers formatted HTML order receipts to the admin via **Nodemailer** (Gmail SMTP).
+
+---
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, Turbopack)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4 & `lucide-react`
+- **Database**: Neon PostgreSQL + Prisma ORM (`v6`)
+- **Email Alerts**: Nodemailer (Gmail SMTP)
+- **Deployment**: Vercel
+
+---
+
+## Environment Setup
+
+Copy `.env.example` to `.env` and fill in your credentials:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Required variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+DATABASE_URL="postgresql://..."
+DIRECT_URL="postgresql://..."
+GMAIL_USER="your-email@gmail.com"
+GMAIL_APP_PASSWORD="your-16-char-app-password"
+ADMIN_NOTIFY_EMAIL="your-email@gmail.com"
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Optional Telebirr merchant display settings
+NEXT_PUBLIC_TELEBIRR_MERCHANT_PHONE="0911 000 000"
+NEXT_PUBLIC_TELEBIRR_MERCHANT_NAME="AddisExpress"
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Local Development
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npx prisma generate
+npx prisma db push
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Deploy on Vercel
+### Verification
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run build
+```
