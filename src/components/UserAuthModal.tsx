@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { DELIVERY_ZONES } from "@/data/catalog";
 import { formatETB } from "@/lib/format";
 import { AuthUser, DeliveryZoneId } from "@/types/delivery";
@@ -22,12 +22,14 @@ interface UserAuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAuthSuccess: (user: AuthUser) => void;
+  allowDismiss?: boolean;
 }
 
 export function UserAuthModal({
   isOpen,
   onClose,
   onAuthSuccess,
+  allowDismiss = false,
 }: UserAuthModalProps) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [identifier, setIdentifier] = useState("");
@@ -40,6 +42,13 @@ export function UserAuthModal({
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setMode("login");
+      setError(null);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -96,7 +105,10 @@ export function UserAuthModal({
       aria-modal="true"
       aria-label="Customer Account"
     >
-      <div className="fixed inset-0" onClick={onClose} />
+      <div
+        className="fixed inset-0"
+        onClick={allowDismiss ? onClose : undefined}
+      />
 
       <div className="relative z-10 flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
         {/* Dark Emerald Header */}
@@ -114,14 +126,16 @@ export function UserAuthModal({
               </h2>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close account modal"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          {allowDismiss && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close account modal"
+              className="rounded-xl p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
 
         {/* Mode Tabs */}

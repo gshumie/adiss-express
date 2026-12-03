@@ -42,6 +42,7 @@ export default function Home() {
   >(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [hasCheckedInitialAuth, setHasCheckedInitialAuth] = useState(false);
   const hasCheckedInitialAuthRef = useRef(false);
 
   const checkUserSession = useCallback(async (): Promise<AuthUser | null> => {
@@ -103,6 +104,7 @@ export default function Home() {
     void checkUserSession().then((user) => {
       if (!hasCheckedInitialAuthRef.current) {
         hasCheckedInitialAuthRef.current = true;
+        setHasCheckedInitialAuth(true);
         if (!user) {
           setIsAuthModalOpen(true);
         }
@@ -315,10 +317,16 @@ export default function Home() {
       />
 
       <UserAuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
+        isOpen={isAuthModalOpen || (hasCheckedInitialAuth && !currentUser)}
+        allowDismiss={Boolean(currentUser)}
+        onClose={() => {
+          if (currentUser) {
+            setIsAuthModalOpen(false);
+          }
+        }}
         onAuthSuccess={(user) => {
           setCurrentUser(user);
+          setIsAuthModalOpen(false);
           void syncOrdersFromApi(activeView === "orders");
         }}
       />
